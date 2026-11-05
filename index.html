@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watch.Draw.Sip | Football Drinking Game</title>
+    <meta name="description" content="Watch.Draw.Sip - Football drinking game with live NFL scores, dynamic card packs, and sip tracking." />
+    <meta property="og:title" content="Watch.Draw.Sip | Football Drinking Game" />
+    <meta property="og:description" content="Watch.Draw.Sip - Football drinking game with live NFL scores, dynamic card packs, and sip tracking." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Cpath d='M68 40 C86 40 91 48 91 56 C91 64 86 72 65 72' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M29 28 C16 46 16 68 45 85.5 C45.6 86 46.4 86 47 85.5 C76 68 76 46 63 28 Z' fill='%23b45309' stroke='%23f59e0b' stroke-width='3.5'/%3E%3Cpath d='M29 28 C24 21 33 15 40 18 C43 12 49 12 52 18 C59 15 68 21 63 28 C59 31 55 29 51 32 C47 35 41 35 37 32 C33 29 31 31 29 28 Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M22 38 C32 43 60 43 70 38' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M26 73 C34 78 58 78 66 73' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='46' y1='46' x2='46' y2='66' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='39' y1='51' x2='53' y2='51' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3Cline x1='38' y1='56' x2='54' y2='56' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3Cline x1='39' y1='61' x2='53' y2='61' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <script>
+      // Ignore Vite HMR WebSocket connection errors per environment guidelines
+      window.onerror = function(msg, url, line, col, error) {
+        var str = String(msg || '') + ' ' + String(url || '') + ' ' + (error && error.stack ? String(error.stack) : '');
+        if (
+          str.indexOf('@vite/client') !== -1 ||
+          str.indexOf('WebSocket') !== -1 ||
+          str.indexOf('vite') !== -1 ||
+          str.indexOf('ws:') !== -1 ||
+          str.indexOf('wss:') !== -1
+        ) {
+          return true; // suppresses standard error reporting
+        }
+      };
+      window.addEventListener('unhandledrejection', function(e) {
+        var msg = (e && e.reason && (e.reason.message || String(e.reason))) || '';
+        var stack = (e && e.reason && e.reason.stack) || '';
+        var all = msg + ' ' + stack;
+        if (
+          all.indexOf('WebSocket') !== -1 ||
+          all.indexOf('vite:ws') !== -1 ||
+          all.indexOf('@vite/client') !== -1 ||
+          all.indexOf('vite') !== -1
+        ) {
+          e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        }
+      });
+      window.addEventListener('error', function(e) {
+        var fn = (e && e.filename) || '';
+        var msg = (e && e.message) || '';
+        var stack = (e && e.error && e.error.stack) || '';
+        var all = fn + ' ' + msg + ' ' + stack + ' ' + String(e);
+        if (
+          all.indexOf('@vite/client') !== -1 ||
+          all.indexOf('WebSocket') !== -1 ||
+          all.indexOf('vite') !== -1
+        ) {
+          e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          return true;
+        }
+      }, true);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

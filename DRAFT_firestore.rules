@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check / connection test
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    // Phase 3: Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Phase 4: Entity Validators
+    function isValidMatch(data) {
+      return data.get('homeTeam', '') is string && data.get('homeTeam', '').size() <= 64 &&
+             data.get('awayTeam', '') is string && data.get('awayTeam', '').size() <= 64 &&
+             data.get('status', 'waiting') in ['waiting', 'live', 'finished'] &&
+             data.get('adminId', '') is string &&
+             data.get('homeScore', 0) is int && data.get('awayScore', 0) is int &&
+             data.get('createdAt', request.time) is timestamp;
+    }
+
+    function isValidPlayer(data) {
+      return data.get('uid', '') == request.auth.uid &&
+             data.get('displayName', '') is string && data.get('displayName', '').size() <= 128 &&
+             (data.get('avatarUrl', null) == null || data.get('avatarUrl', '') == "" || (data.get('avatarUrl', '') is string && data.get('avatarUrl', '').size() <= 2048)) &&
+             (data.get('drinkPoints', 0) is int || data.get('drinkPoints', 0) is number) && data.get('drinkPoints', 0) >= 0 &&
+             data.get('isReady', false) is bool &&
+             (data.get('currentCard', null) == null || data.get('currentCard', {}) is map) &&
+             (data.get('cardSips', {}) is map) &&
+             (data.get('pendingDrawnCards', []) is list);
+    }
+
+    function isValidEvent(data) {
+      return data.get('type', '') in [
+               'touchdown', 'field_goal', 'interception', 'sack', 'fumble', 'penalty', 'safety', 'turnover_on_downs',
+               'goal', 'yellow_card', 'red_card', 'foul', 'var', 'corner', 'offside'
+             ] &&
+             data.get('message', '') is string && data.get('message', '').size() <= 200 &&
+             data.get('timestamp', request.time) is timestamp &&
+             (data.get('team', null) == null || (data.get('team', '') is string && data.get('team', '').size() <= 64));
+    }
+
+    function isValidChatMessage(data) {
+      return data.get('uid', '') == request.auth.uid &&
+             data.get('displayName', '') is string && data.get('displayName', '').size() <= 128 &&
+             data.get('text', '') is string && data.get('text', '').size() <= 1000 &&
+             data.get('timestamp', request.time) is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.get('uid', '') == request.auth.uid &&
+             data.get('displayName', '') is string && data.get('displayName', '').size() <= 128 &&
+             (data.get('avatarUrl', null) == null || data.get('avatarUrl', '') == "" || (data.get('avatarUrl', '') is string && data.get('avatarUrl', '').size() <= 2048)) &&
+             data.get('updatedAt', request.time) is timestamp;
+    }
+
+    // 0. Users
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn() && userId == request.auth.uid && isValidUserProfile(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && userId == request.auth.uid && isValidUserProfile(incoming()) && 
+                      incoming().updatedAt == request.time && 
+                      incoming().uid == existing().uid &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'updatedAt', 'uid']);
+      allow delete: if false;
+    }
+
+    // 1. Matches
+    match /matches/{matchId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); 
+      
+      allow create: if isSignedIn() && isValidId(matchId) && isValidMatch(incoming()) && incoming().createdAt == request.time;
+      
+      allow update: if isSignedIn() && (
+        // Admin update: scores, status, etc.
+        (existing().adminId == request.auth.uid && 
+         incoming().adminId == existing().adminId &&
+         incoming().createdAt == existing().createdAt &&
+         isValidMatch(incoming()) &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['homeScore', 'awayScore', 'status']))
+      );
+      
+      allow delete: if isSignedIn() && existing().adminId == request.auth.uid;
+
+      // 2. Players
+      match /players/{playerId} {
+        allow read: if isSignedIn();
+        
+        allow create: if isSignedIn() && isValidId(playerId) && isValidPlayer(incoming()) &&
+                        exists(/databases/$(database)/documents/matches/$(matchId));
+        
+        allow update: if isSignedIn() && (
+          // Own update: join (sync profile), points, readiness, card
+          (existing().uid == request.auth.uid && 
+           incoming().uid == existing().uid &&
+           isValidPlayer(incoming()) &&
+           (
+             // Action: Account Sync or Gameplay
+             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'drinkPoints', 'isReady', 'currentCard', 'cardSips', 'pendingDrawnCards', 'uid'])
+           ))
+        );
+        
+        allow delete: if isSignedIn() && (existing().uid == request.auth.uid || get(/databases/$(database)/documents/matches/$(matchId)).data.adminId == request.auth.uid);
+      }
+
+      // 3. Events
+      match /events/{eventId} {
+        allow read: if isSignedIn();
+        
+        allow create: if isSignedIn() && isValidId(eventId) && 
+                        exists(/databases/$(database)/documents/matches/$(matchId)/players/$(request.auth.uid)) &&
+                        isValidEvent(incoming()) &&
+                        get(/databases/$(database)/documents/matches/$(matchId)).data.adminId == request.auth.uid &&
+                        incoming().timestamp == request.time;
+        
+        // Events are immutable
+        allow update, delete: if false;
+      }
+
+      // 4. Chat
+      match /chat/{messageId} {
+        allow read: if isSignedIn() && exists(/databases/$(database)/documents/matches/$(matchId)/players/$(request.auth.uid));
+        allow create: if isSignedIn() && isValidId(messageId) && 
+                        exists(/databases/$(database)/documents/matches/$(matchId)/players/$(request.auth.uid)) &&
+                        isValidChatMessage(incoming()) &&
+                        incoming().timestamp == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

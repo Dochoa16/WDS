@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-glass-white: rgba(255, 255, 255, 0.08);
+  --color-glass-border: rgba(255, 255, 255, 0.15);
+  
+  /* World Cup Theme Palette */
+  --color-wc-deep: #0a0118;
+  --color-wc-purple: #4b164c;
+  --color-wc-gold: #ffcf48;
+  --color-wc-blue: #1e3a8a;
+  --color-wc-crimson: #8b0000;
+  
+  /* Pack Themes */
+  --color-rookie: #10b981;
+  --color-pro: #3b82f6;
+  --color-hof: #f59e0b;
+}
+
+@layer base {
+  body {
+    @apply bg-wc-deep text-white antialiased overflow-x-hidden;
+    background-image: 
+      radial-gradient(circle at 50% -20%, rgba(255, 207, 72, 0.1) 0%, transparent 70%),
+      radial-gradient(circle at 0% 100%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 100% 100%, rgba(30, 58, 138, 0.1) 0%, transparent 50%);
+  }
+
+  /* Pitch Grain Texture */
+  body::before {
+    content: "";
+    @apply fixed inset-0 z-[-1] opacity-10 pointer-events-none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Ffilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/feTurbulence%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+}
+
+.stadium-glow {
+  box-shadow: 0 0 80px rgba(255, 207, 72, 0.15);
+}
+
+.gold-glow {
+  filter: drop-shadow(0 0 10px rgba(255, 207, 72, 0.5));
+}
+
+.glass-card {
+  @apply backdrop-blur-xl border border-white/10 bg-white/5;
+}
+
+@keyframes shimmer {
+  0% { transform: rotate(45deg) scale(1.5) translateY(-150%); }
+  50% { transform: rotate(45deg) scale(1.5) translateY(0%); }
+  100% { transform: rotate(45deg) scale(1.5) translateY(150%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s infinite linear;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+

@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "Match": {
+      "title": "Match",
+      "description": "A soccer match session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "homeTeam": { "type": "string" },
+        "awayTeam": { "type": "string" },
+        "homeScore": { "type": "integer" },
+        "awayScore": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "live", "finished"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "adminId": { "type": "string" }
+      },
+      "required": ["homeTeam", "awayTeam", "status", "adminId"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "A player in a match",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "drinkPoints": { "type": "integer" },
+        "currentCard": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "trigger": { "type": "string" },
+            "action": { "type": "string" }
+          }
+        },
+        "isReady": { "type": "boolean" }
+      },
+      "required": ["uid", "displayName", "drinkPoints"]
+    },
+    "GameEvent": {
+      "title": "GameEvent",
+      "description": "An event that occurred during the match",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["touchdown", "field_goal", "interception", "sack", "fumble", "penalty", "safety", "turnover_on_downs", "goal", "yellow_card", "red_card", "foul", "var", "corner", "offside"] },
+        "player": { "type": "string" },
+        "team": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "message": { "type": "string" }
+      },
+      "required": ["type", "timestamp", "message"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customizable user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "favoriteTeam": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message sent in the match chat",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Global user profiles"
+    },
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "The match document"
+    },
+    "/matches/{matchId}/players/{playerId}": {
+      "schema": "Player",
+      "description": "Participants in the match"
+    },
+    "/matches/{matchId}/events/{eventId}": {
+      "schema": "GameEvent",
+      "description": "Live feed of events"
+    },
+    "/matches/{matchId}/chat/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Real-time chat messages"
+    }
+  }
+}

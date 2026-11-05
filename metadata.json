@@ -1,0 +1,8 @@
+{
+  "name": "Watch.Draw.Sip",
+  "description": "Watch.Draw.Sip - Football drinking game with live NFL scores, dynamic card packs, and sip tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
